@@ -202,7 +202,7 @@ def quit_xquartz():
 def get_most_recent_version():
     import json
     from urllib import request, error
-    from pkg_resources import parse_version
+    from packaging.version import parse as parse_version
 
     try:
         r = request.urlopen("https://pypi.org/pypi/jupyter-o2/json")
@@ -218,7 +218,7 @@ def get_most_recent_version():
 
 
 def check_for_updates():
-    from pkg_resources import parse_version
+    from packaging.version import parse as parse_version
     from jupyter_o2 import version
 
     logger = logging.getLogger(__name__)

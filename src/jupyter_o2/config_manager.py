@@ -68,11 +68,9 @@ def generate_config_file(config_dir=None):
         or None or True to use the default directory.
     :return: The config file location
     """
-    from pkg_resources import resource_string
+    import pkgutil
 
-    resource_package = __name__
-    resource_path = "/".join((CFG_FILENAME,))
-    default_config = resource_string(resource_package, resource_path)
+    default_config = pkgutil.get_data(__package__, CFG_FILENAME)
 
     if config_dir is None or config_dir is True:
         config_dir = os.path.join(sys.prefix, "etc", CFG_DIR)

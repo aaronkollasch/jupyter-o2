@@ -56,7 +56,7 @@ class TestUtils:
     most_recent_version = get_most_recent_version()
 
     def test_get_most_recent_version(self):
-        from pkg_resources import parse_version
+        from packaging.version import parse as parse_version
         from urllib import request
         import json
 
