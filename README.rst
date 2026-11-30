@@ -18,29 +18,64 @@ Orchestra 2 (O2), an HPC cluster managed by the HMS Research Computing group.
 
 Installation
 ============
-First, follow the `O2 wiki's procedure <https://wiki.rc.hms.harvard.edu/display/O2/Jupyter+on+O2>`_
-to set up Jupyter for your account on O2.
-(If you have already installed Jupyter on O2, you can skip this step.)
-
-Next, on your local machine:
-
-Install Jupyter-O2.
+1. Set up Jupyter on O2
+-----------------------
+Log in to O2 and create a virtual environment with Jupyter in your home directory
+(skip this if ``~/jupytervenv`` already exists and was built with python 3.13.1):
 
 .. code-block:: bash
 
-    pip install jupyter-o2
+    srun --pty -p interactive -t 1:00:00 -c 1 --mem=2G /bin/bash
+    module load gcc/14.2.0 python/3.13.1
+    python3 -m venv --clear ~/jupytervenv
+    source ~/jupytervenv/bin/activate
+    pip install --upgrade pip
+    pip install jupyterlab notebook
 
-Then, generate the config file.
+An environment built with an older O2 python module (e.g. ``python/3.7.4``) will no longer
+work and must be rebuilt as above. Always load the modules before activating the environment.
+
+See also the `O2 wiki's procedure <https://wiki.rc.hms.harvard.edu/display/O2/Jupyter+on+O2>`_.
+
+2. Install Jupyter-O2 on your local machine
+-------------------------------------------
+On a Mac, first install `XQuartz <https://www.xquartz.org/>`_ (needed for X11 forwarding),
+then log out and back in.
+
+Install Jupyter-O2 (requires python 3.8+ locally):
+
+.. code-block:: bash
+
+    python3 -m pip install --user git+https://github.com/ld32/jupyter-o2.git
+
+or, with `pipx <https://pipx.pypa.io/>`_:
+
+.. code-block:: bash
+
+    pipx install git+https://github.com/ld32/jupyter-o2.git
+
+If ``jupyter-o2`` is not found after a ``--user`` install, add ``$(python3 -m site --user-base)/bin``
+to your ``PATH``.
+
+3. Configure
+------------
+Generate the config file:
 
 .. code-block:: bash
 
     jupyter-o2 --generate-config
 
-Follow the printed path to ``jupyter-o2.cfg`` and edit according to its instructions, particularly the
-``DEFAULT_USER`` and ``INIT_JUPYTER_COMMANDS`` fields.
-You may copy this file to any of the locations listed by ``jupyter-o2 --paths`` for easier access.
+Open the printed ``jupyter-o2.cfg`` and set ``DEFAULT_USER`` to your HMS ID.
+The default ``INIT_JUPYTER_COMMANDS`` are:
 
-Make sure you have X11 forwarding active (install `XQuartz <https://www.xquartz.org/>`_ if on a Mac).
+.. code-block:: ini
+
+    INIT_JUPYTER_COMMANDS =
+        module load gcc/14.2.0 python/3.13.1
+        source jupytervenv/bin/activate
+
+If you have an older ``jupyter-o2.cfg`` (see ``jupyter-o2 --paths``), update its ``module load`` line
+to ``gcc/14.2.0 python/3.13.1``.
 
 For more info on setting up Jupyter and troubleshooting Jupyter-O2, see the `jupyter-o2 tips`_.
 
@@ -48,7 +83,7 @@ For more info on setting up Jupyter and troubleshooting Jupyter-O2, see the `jup
 
 Requirements and compatibility
 ------------------------------
-* python 3.6+
+* python 3.8+ (local machine); python/3.13.1 module on O2
 * pexpect 4.5+
 * POSIX: Jupyter-O2 requires a POSIX environment such as macOS or Linux.
   If you have a Windows machine, you can try using `WSL2`_
