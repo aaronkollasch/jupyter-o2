@@ -62,15 +62,20 @@ CFG_SEARCH_LOCATIONS = [
 ]
 
 
-def generate_config_file(config_dir=None):
+def generate_config_file(config_dir=None, user=None):
     """Write the default configuration file. Overwrites any existing config file.
     :param config_dir: The directory to place the config file,
         or None or True to use the default directory.
+    :param user: If given, fill in DEFAULT_USER with this O2 username.
     :return: The config file location
     """
     import pkgutil
 
     default_config = pkgutil.get_data(__package__, CFG_FILENAME)
+    if user:
+        default_config = default_config.replace(
+            b"\nDEFAULT_USER =\n", f"\nDEFAULT_USER = {user}\n".encode(), 1
+        )
 
     if config_dir is None or config_dir is True:
         config_dir = os.path.join(sys.prefix, "etc", CFG_DIR)

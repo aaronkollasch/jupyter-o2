@@ -823,8 +823,18 @@ def main():
     # generate the config file and exit
     gen_config = pargs.pop("generate_config")
     if gen_config:
-        cfg_path = generate_config_file(gen_config)
+        user = ""
+        if sys.stdin.isatty():
+            try:
+                user = input("Enter your O2 username (HMS ID), or leave blank: ").strip()
+            except EOFError:
+                user = ""
+        cfg_path = generate_config_file(gen_config, user=user or None)
         print(f"Generated config file at:\n    {cfg_path}")
+        if user:
+            print(f"DEFAULT_USER set to {user}")
+        else:
+            print("Edit the file to set DEFAULT_USER.")
         return 0
 
     # print the paths where config files are located,

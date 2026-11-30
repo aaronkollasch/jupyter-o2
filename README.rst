@@ -76,7 +76,8 @@ Generate the config file:
 
     jupyter-o2 --generate-config
 
-Open the printed ``jupyter-o2.cfg`` and set ``DEFAULT_USER`` to your HMS ID.
+It asks for your O2 username (HMS ID) and writes it to ``DEFAULT_USER``
+(leave it blank to edit the printed ``jupyter-o2.cfg`` by hand later).
 The default ``INIT_JUPYTER_COMMANDS`` are:
 
 .. code-block:: ini
