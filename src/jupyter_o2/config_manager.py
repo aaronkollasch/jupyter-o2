@@ -63,7 +63,7 @@ CFG_SEARCH_LOCATIONS = [
 
 
 def generate_config_file(config_dir=None, user=None):
-    """Write the default configuration file. Overwrites any existing config file.
+    """Write the default configuration file. Backs up any existing config file to <name>.bak, then overwrites it.
     :param config_dir: The directory to place the config file,
         or None or True to use the default directory.
     :param user: If given, fill in DEFAULT_USER with this O2 username.
@@ -83,6 +83,12 @@ def generate_config_file(config_dir=None, user=None):
         return
     config_path = os.path.join(config_dir, CFG_FILENAME)
     os.makedirs(config_dir, exist_ok=True)
+    if os.path.exists(config_path):
+        import shutil
+
+        backup_path = config_path + ".bak"
+        shutil.copy2(config_path, backup_path)
+        print(f"Backed up existing config file to:\n    {backup_path}")
     with open(config_path, "wb") as config_file:
         config_file.write(default_config)
 
