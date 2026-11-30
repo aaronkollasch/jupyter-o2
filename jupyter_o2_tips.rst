@@ -68,7 +68,7 @@ you can first try skipping steps 2 and 6.*
     export DISPLAY=$(awk '/nameserver / {print $2; exit}' /etc/resolv.conf 2>/dev/null):0
     export LIBGL_ALWAYS_INDIRECT=1
 
-4. Install Jupyter-O2 on WSL2: ``pip install jupyter-o2``
+4. Install Jupyter-O2 on WSL2: ``pipx install git+https://github.com/ld32/jupyter-o2.git`` (see the README)
 5. Configure Jupyter-O2: run ``jupyter-o2 --generate-config`` and edit the file
 
 Now that everything is set up, run Jupyter-O2:

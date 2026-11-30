@@ -42,8 +42,14 @@ See also the `O2 wiki's procedure <https://wiki.rc.hms.harvard.edu/display/O2/Ju
 On a Mac, first install `XQuartz <https://www.xquartz.org/>`_ (needed for X11 forwarding),
 then log out and back in.
 
-Install Jupyter-O2 (requires python 3.8+ locally). The recommended way is
-`pipx <https://pipx.pypa.io/>`_, which works with Homebrew Python:
+Install Jupyter-O2 (requires python 3.8+ locally). First check where your ``python3`` comes from:
+
+.. code-block:: bash
+
+    realpath "$(which python3)"
+
+**If the path contains** ``/Cellar/`` (Homebrew Python), ``pip install`` is blocked with an
+``externally-managed-environment`` error. Use `pipx <https://pipx.pypa.io/>`_:
 
 .. code-block:: bash
 
@@ -51,29 +57,16 @@ Install Jupyter-O2 (requires python 3.8+ locally). The recommended way is
     pipx ensurepath          # then open a new terminal
     pipx install git+https://github.com/ld32/jupyter-o2.git
 
-``brew install pipx`` requires `Homebrew <https://brew.sh/>`_.
-To check whether you have Homebrew, and whether your ``python3`` comes from it, run:
+**Otherwise** (python.org or Xcode Command Line Tools Python), install directly:
 
 .. code-block:: bash
 
-    brew --version       # "command not found" means Homebrew is not installed
-    realpath "$(which python3)"   # a path containing "/Cellar/" means Homebrew Python
+    python3 -m pip install --user git+https://github.com/ld32/jupyter-o2.git
 
- On a Mac without Homebrew,
-install pipx with ``python3 -m pip install --user pipx`` and run ``python3 -m pipx ensurepath``
-instead (``python3`` comes from python.org or the Xcode Command Line Tools,
-``xcode-select --install``).
+If ``jupyter-o2`` is then not found, add ``$(python3 -m site --user-base)/bin`` to your ``PATH``.
 
-Alternatively, install into a virtual environment, which works with any python 3.8+ on any Mac:
-
-.. code-block:: bash
-
-    python3 -m venv ~/.venvs/jupyter-o2
-    ~/.venvs/jupyter-o2/bin/pip install git+https://github.com/ld32/jupyter-o2.git
-    # then run ~/.venvs/jupyter-o2/bin/jupyter-o2, or add that bin folder to your PATH
-
-Note: ``pip install --user`` fails on Homebrew Python with ``externally-managed-environment``;
-use one of the methods above instead.
+No ``python3`` at all? Install it with ``xcode-select --install`` or from
+`python.org <https://www.python.org/downloads/macos/>`_.
 
 3. Configure
 ------------
@@ -97,7 +90,7 @@ to ``gcc/14.2.0 python/3.13.1``.
 
 For more info on setting up Jupyter and troubleshooting Jupyter-O2, see the `jupyter-o2 tips`_.
 
-.. _jupyter-o2 tips: https://github.com/aaronkollasch/jupyter-o2/blob/master/jupyter_o2_tips.rst
+.. _jupyter-o2 tips: https://github.com/ld32/jupyter-o2/blob/main/jupyter_o2_tips.rst
 
 Requirements and compatibility
 ------------------------------
@@ -106,7 +99,7 @@ Requirements and compatibility
 * POSIX: Jupyter-O2 requires a POSIX environment such as macOS or Linux.
   If you have a Windows machine, you can try using `WSL2`_
 
-.. _WSL2: https://github.com/aaronkollasch/jupyter-o2/blob/master/jupyter_o2_tips.rst#run-on-windows-using-wsl2
+.. _WSL2: https://github.com/ld32/jupyter-o2/blob/main/jupyter_o2_tips.rst#run-on-windows-using-wsl2
 
 Usage
 =====
