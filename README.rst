@@ -42,20 +42,38 @@ See also the `O2 wiki's procedure <https://wiki.rc.hms.harvard.edu/display/O2/Ju
 On a Mac, first install `XQuartz <https://www.xquartz.org/>`_ (needed for X11 forwarding),
 then log out and back in.
 
-Install Jupyter-O2 (requires python 3.8+ locally):
+Install Jupyter-O2 (requires python 3.8+ locally). The recommended way is
+`pipx <https://pipx.pypa.io/>`_, which works with Homebrew Python:
 
 .. code-block:: bash
 
-    python3 -m pip install --user git+https://github.com/ld32/jupyter-o2.git
-
-or, with `pipx <https://pipx.pypa.io/>`_:
-
-.. code-block:: bash
-
+    brew install pipx
+    pipx ensurepath          # then open a new terminal
     pipx install git+https://github.com/ld32/jupyter-o2.git
 
-If ``jupyter-o2`` is not found after a ``--user`` install, add ``$(python3 -m site --user-base)/bin``
-to your ``PATH``.
+``brew install pipx`` requires `Homebrew <https://brew.sh/>`_.
+To check whether you have Homebrew, and whether your ``python3`` comes from it, run:
+
+.. code-block:: bash
+
+    brew --version       # "command not found" means Homebrew is not installed
+    which python3        # a path under /opt/homebrew or /usr/local/Cellar means Homebrew Python
+
+ On a Mac without Homebrew,
+install pipx with ``python3 -m pip install --user pipx`` and run ``python3 -m pipx ensurepath``
+instead (``python3`` comes from python.org or the Xcode Command Line Tools,
+``xcode-select --install``).
+
+Alternatively, install into a virtual environment, which works with any python 3.8+ on any Mac:
+
+.. code-block:: bash
+
+    python3 -m venv ~/.venvs/jupyter-o2
+    ~/.venvs/jupyter-o2/bin/pip install git+https://github.com/ld32/jupyter-o2.git
+    # then run ~/.venvs/jupyter-o2/bin/jupyter-o2, or add that bin folder to your PATH
+
+Note: ``pip install --user`` fails on Homebrew Python with ``externally-managed-environment``;
+use one of the methods above instead.
 
 3. Configure
 ------------
