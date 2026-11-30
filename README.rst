@@ -57,7 +57,7 @@ To check whether you have Homebrew, and whether your ``python3`` comes from it, 
 .. code-block:: bash
 
     brew --version       # "command not found" means Homebrew is not installed
-    which python3        # a path under /opt/homebrew or /usr/local/Cellar means Homebrew Python
+    realpath "$(which python3)"   # a path containing "/Cellar/" means Homebrew Python
 
  On a Mac without Homebrew,
 install pipx with ``python3 -m pip install --user pipx`` and run ``python3 -m pipx ensurepath``
