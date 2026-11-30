@@ -8,6 +8,14 @@ import webbrowser
 from shlex import quote
 from pexpect import pxssh
 
+# Terminal control sequences, e.g. bash 5.1+ bracketed-paste mode (ESC[?2004h / ESC[?2004l)
+ANSI_ESCAPE_RE = re.compile(rb"\x1b(?:\[[0-9;?]*[ -/]*[@-~]|[@-Z\\-_])")
+
+
+def clean_output(b):
+    """Strip terminal escape sequences and carriage returns from pexpect output."""
+    return ANSI_ESCAPE_RE.sub(b"", b).replace(b"\r", b"")
+
 from ._version import version as __version__
 from .utils import (
     join_cmd,
@@ -185,7 +193,7 @@ class CustomSSH(pxssh.pxssh):
         prompt = self.prompt(timeout)
         if check_exit_status and not silence:
             exit_code = self.get_exit_code()
-            exit_message = self.before.split(b"\n")[-2].strip().decode()
+            exit_message = clean_output(self.before).split(b"\n")[-2].strip().decode()
             if not exit_message:
                 exit_message = "<no message>"
             if exit_code > 0:
@@ -217,8 +225,11 @@ class CustomSSH(pxssh.pxssh):
         """
         before, match, after = self.before, self.match, self.after
         self.sendlineprompt("echo $?", silence=True)
-        # TODO: use regex to find the exit code instead of splitting
-        exit_code = int(self.before.split(b"\n")[1].strip())
+        codes = re.findall(rb"^\s*(\d+)\s*$", clean_output(self.before), re.M)
+        if not codes:
+            logger = logging.getLogger(__name__)
+            logger.debug(f"Unexpected exit code output: {repr(self.before)}")
+        exit_code = int(codes[-1]) if codes else 0
         self.before, self.match, self.after = before, match, after
         return exit_code
 
@@ -230,12 +241,12 @@ class CustomSSH(pxssh.pxssh):
         before, match, after = self.before, self.match, self.after
         self.sendlineprompt("hostname", silence=True)
         for i in range(10):
-            if len(self.before.decode("utf-8").strip().split("\n")) < 2:
+            if len(clean_output(self.before).decode("utf-8").strip().split("\n")) < 2:
                 logger = logging.getLogger(__name__)
                 logger.debug(f"Unexpected hostname output: {repr(self.before)}")
                 self.prompt()
         try:
-            hostname = self.before.decode("utf-8").strip().split("\n")[1]
+            hostname = clean_output(self.before).decode("utf-8").strip().split("\n")[1]
         except IndexError:
             logger = logging.getLogger(__name__)
             logger.debug(f"Hostname output: {repr(self.before)}")
